@@ -3,7 +3,7 @@ import streamlit as st
 
 
 def setup_logger():
-    """Project-wide logging configuration."""
+    """Set up logging."""
     logging.basicConfig(
         level=logging.INFO,
         format='%(asctime)s - %(levelname)s - %(message)s',
@@ -13,7 +13,7 @@ def setup_logger():
 
 
 def apply_custom_styling():
-    """Apply a clean, minimal UI styling to the Streamlit app."""
+    """Inject custom CSS."""
     st.markdown(
         """
         <style>
@@ -23,13 +23,13 @@ def apply_custom_styling():
             font-family: 'Inter', sans-serif;
         }
 
-        /* Clean sidebar */
+        /* sidebar */
         section[data-testid="stSidebar"] {
             background-color: #1a1a2e !important;
             border-right: 1px solid #2a2a3e !important;
         }
 
-        /* Sidebar buttons */
+        /* sidebar buttons */
         section[data-testid="stSidebar"] .stButton > button {
             border-radius: 8px !important;
             font-size: 0.85rem !important;
@@ -37,19 +37,19 @@ def apply_custom_styling():
             text-align: left !important;
         }
 
-        /* Chat bubbles */
+        /* chat bubbles */
         .stChatMessage {
             border-radius: 12px !important;
             padding: 0.8rem 1rem !important;
             margin-bottom: 0.5rem !important;
         }
 
-        /* Chat input */
+        /* chat input */
         .stChatInput > div {
             border-radius: 12px !important;
         }
 
-        /* Source badge */
+        /* source badge */
         .source-badge {
             display: inline-block;
             background: #f0f0f5;
@@ -62,7 +62,7 @@ def apply_custom_styling():
             margin-top: 0.4rem;
         }
 
-        /* Active doc indicator */
+        /* active doc indicator */
         .active-doc {
             display: inline-flex;
             align-items: center;

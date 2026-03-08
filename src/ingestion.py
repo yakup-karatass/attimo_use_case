@@ -8,12 +8,12 @@ from src.utils import setup_logger
 
 logger = setup_logger()
 
-# Persistent ChromaDB storage directory
+# chroma storage path
 CHROMA_DIR = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "data", "chroma")
 
 
 def save_uploaded_file(uploaded_file):
-    """Save an uploaded file to a temporary directory and return its path."""
+    """Save uploaded file to a temp dir, return path."""
     try:
         temp_dir = tempfile.mkdtemp()
         file_path = os.path.join(temp_dir, uploaded_file.name)
@@ -26,7 +26,7 @@ def save_uploaded_file(uploaded_file):
 
 
 def load_document(file_path):
-    """Load a document from a file path based on its extension."""
+    """Load document from file path based on extension."""
     ext = os.path.splitext(file_path)[1].lower()
     try:
         if ext == ".pdf":
@@ -42,20 +42,12 @@ def load_document(file_path):
 
 
 def get_embedding_model():
-    """Get the HuggingFace embedding model (cached by Streamlit)."""
+    """Return the HuggingFace embedding model."""
     return HuggingFaceEmbeddings(model_name="paraphrase-multilingual-MiniLM-L12-v2")
 
 
 def process_and_ingest(uploaded_file, collection_name):
-    """Process and ingest a document into a persistent ChromaDB collection.
-    
-    Args:
-        uploaded_file: Streamlit uploaded file object
-        collection_name: Unique collection name (typically conversation UUID)
-    
-    Returns:
-        Tuple of (success: bool, message: str, vector_db: Chroma or None)
-    """
+    """Process uploaded file and store chunks in ChromaDB. Returns (success, msg, vector_db)."""
     logger.info(f"Processing document into collection: {collection_name}")
     file_path = save_uploaded_file(uploaded_file)
     if not file_path:
@@ -84,14 +76,7 @@ def process_and_ingest(uploaded_file, collection_name):
 
 
 def load_existing_collection(collection_name):
-    """Load an existing ChromaDB collection from disk.
-    
-    Args:
-        collection_name: The collection name to load
-    
-    Returns:
-        Chroma vector store object, or None if loading fails
-    """
+    """Load an existing ChromaDB collection from disk, returns None on failure."""
     try:
         embeddings = get_embedding_model()
         vector_db = Chroma(
@@ -99,7 +84,7 @@ def load_existing_collection(collection_name):
             embedding_function=embeddings,
             collection_name=collection_name
         )
-        # Verify the collection has documents
+        # check if collection is empty
         if vector_db._collection.count() == 0:
             logger.warning(f"Collection '{collection_name}' is empty.")
             return None

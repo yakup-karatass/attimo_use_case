@@ -13,7 +13,7 @@ def get_llm():
     model_name = os.getenv("LLM_MODEL_NAME")
 
     if not api_key or not base_url or not model_name:
-        logger.error("LLM yapılandırması eksik! Lütfen .env dosyasını kontrol edin.")
+        logger.error("LLM configuration is missing! Please check the .env file.")
         return None
 
     try:
@@ -27,33 +27,23 @@ def get_llm():
         )
         return llm
     except Exception as e:
-        logger.error(f"LLM başlatılırken hata: {e}")
+        logger.error(f"LLM initialization error: {e}")
         return None
 
 def generate_answer(context, query, chat_history=""):
-    print("\n" + "="*50)
-    print("LLM'E GÖNDERİLEN BAĞLAM (BUNLARI OKUYOR):")
-    print(context)
-    print("="*50 + "\n")
-    
     llm = get_llm()
     if not llm:
-        return "Sistem hatası: LLM servisine bağlanılamadı."
+        return "System error: Could not connect to LLM service."
 
     prompt_template = """
-    You are an advanced, professional AI Knowledge Assistant.
-    Your task is to answer the user's question using ONLY the provided "Context".
-    Use "Chat History" to understand the conversation flow, but ground all facts strictly in the "Context".
+    You are a knowledge assistant. Answer the user's question based ONLY on the provided context below.
+    Use the chat history for conversational flow but only state facts from the context.
     
-    CRITICAL LANGUAGE RULE:
-    You MUST detect the language of the "User Question". 
-    If the "User Question" is in Turkish, you MUST answer ENTIRELY in Turkish.
-    Even if the "Context" is in English, you must translate the relevant information natively into Turkish. 
-    DO NOT leave English words in parentheses. DO NOT mix languages. Write like a native speaker.
+    Language: detect the language of the user question and reply in the same language.
+    If the question is in Turkish, respond fully in Turkish (translate context if needed, no mixed languages).
     
-    RULES:
-    1. If the answer is NOT in the Context, DO NOT make up info. Output exactly: "Üzgünüm, yüklediğiniz belgelerde bu sorunun cevabını bulamadım."
-    2. Be direct, clear, and modular in your explanation.
+    If the answer is not in the context, say: "I'm sorry, I couldn't find the answer to this question in the documents you uploaded."
+    Keep your answers clear and to the point.
     
     Chat History:
     {chat_history}
@@ -77,5 +67,5 @@ def generate_answer(context, query, chat_history=""):
         return response.content
         
     except Exception as e:
-        logger.error(f"LLM API hatası: {e}")
-        return "Cevap üretilirken bir API hatası oluştu."
+        logger.error(f"LLM API error: {e}")
+        return "An API error occurred while generating the answer."

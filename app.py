@@ -16,11 +16,11 @@ from src.database import (
 
 logger = setup_logger()
 
-# ─── Page Config ───
-st.set_page_config(page_title="AI Knowledge Assistant", page_icon="🤖", layout="wide")
+# Page Config
+st.set_page_config(page_title="AI Knowledge Assistant", page_icon="📚", layout="wide")
 apply_custom_styling()
 
-# ─── Session State ───
+# Session State
 if "current_conversation_id" not in st.session_state:
     st.session_state.current_conversation_id = None
 if "messages" not in st.session_state:
@@ -62,20 +62,18 @@ def auto_title(message, max_len=35):
     return title[:max_len] + "..." if len(title) > max_len else title
 
 
-# ═══════════════════════════════════════
-#  SIDEBAR
-# ═══════════════════════════════════════
+# --- Sidebar ---
 with st.sidebar:
-    st.markdown("### 🤖 AI Knowledge Assistant")
+    st.markdown("### 📚 AI Knowledge Assistant")
 
-    # ── New Chat ──
+    # New Chat
     if st.button("➕ New Chat", type="primary", use_container_width=True):
         start_new_conversation()
         st.rerun()
 
     st.divider()
 
-    # ── Conversation List ──
+    # Conversation list
     conversations = list_conversations()
     if conversations:
         st.caption("Your conversations")
@@ -103,7 +101,7 @@ with st.sidebar:
 
     st.divider()
 
-    # ── Upload Document ──
+    # Upload document
     st.caption("Upload a document")
     uploaded_file = st.file_uploader(
         "Choose file", type=["pdf", "txt", "md"],
@@ -129,7 +127,7 @@ with st.sidebar:
                 else:
                     st.toast(f"❌ {msg}")
 
-    # ── Active Document Indicator ──
+    # Active document indicator
     if st.session_state.loaded_document:
         st.markdown(
             f'<div class="active-doc">📄 {st.session_state.loaded_document}</div>',
@@ -137,44 +135,42 @@ with st.sidebar:
         )
 
 
-# ═══════════════════════════════════════
-#  MAIN CHAT AREA
-# ═══════════════════════════════════════
+# --- Main Chat Area ---
 if st.session_state.current_conversation_id is None:
-    # ── Welcome state ──
-    st.title("🤖 AI Knowledge Assistant")
+    # Welcome state
+    st.title("📚 AI Knowledge Assistant")
     st.markdown(
         "Upload a document and ask questions about it.  \n"
         "Click **➕ New Chat** in the sidebar to begin."
     )
 else:
-    # ── Active document bar ──
+    # Active document bar
     if st.session_state.loaded_document:
         st.markdown(
             f'<div class="active-doc" style="margin-bottom:0.8rem;">📄 {st.session_state.loaded_document}</div>',
             unsafe_allow_html=True,
         )
 
-    # ── Chat history ──
+    # Chat history
     for msg in st.session_state.messages:
         with st.chat_message(msg["role"]):
             st.markdown(msg["content"])
 
-    # ── Chat input ──
+    # Chat input
     if prompt := st.chat_input("Ask a question about your document..."):
         conv_id = st.session_state.current_conversation_id
 
-        # Auto-title from first message
+        # auto-title from first user message
         if len(st.session_state.messages) == 0:
             update_conversation_title(conv_id, auto_title(prompt))
 
-        # Show & save user message
+        # show & save user message
         with st.chat_message("user"):
             st.markdown(prompt)
         st.session_state.messages.append({"role": "user", "content": prompt})
         save_message(conv_id, "user", prompt)
 
-        # Generate response
+        # generate response
         with st.chat_message("assistant"):
             placeholder = st.empty()
 
@@ -200,7 +196,7 @@ else:
                         )
                         answer = generate_answer(ctx, prompt, chat_history=history)
 
-                        # Display answer + source badges
+                        # answer + source badges
                         badges = " ".join(f'<span class="source-badge">📎 {s}</span>' for s in sources)
                         placeholder.markdown(
                             f"{answer}\n\n{badges}",

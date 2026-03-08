@@ -11,7 +11,7 @@ DB_PATH = os.path.join(DB_DIR, "conversations.db")
 
 
 def _get_connection():
-    """Get a connection to the SQLite database, creating tables if needed."""
+    """Connect to SQLite and create tables if needed."""
     os.makedirs(DB_DIR, exist_ok=True)
     conn = sqlite3.connect(DB_PATH)
     conn.row_factory = sqlite3.Row
@@ -22,7 +22,7 @@ def _get_connection():
 
 
 def _create_tables(conn):
-    """Create database tables if they don't exist."""
+    """Create tables if they don't exist."""
     conn.executescript("""
         CREATE TABLE IF NOT EXISTS conversations (
             id TEXT PRIMARY KEY,
@@ -52,7 +52,7 @@ def _create_tables(conn):
 
 
 def create_conversation(title="New Chat"):
-    """Create a new conversation and return its ID."""
+    """Create a new conversation, return its ID."""
     conn = _get_connection()
     try:
         conv_id = str(uuid.uuid4())
@@ -69,7 +69,7 @@ def create_conversation(title="New Chat"):
 
 
 def update_conversation_title(conversation_id, title):
-    """Update the title of a conversation."""
+    """Update conversation title."""
     conn = _get_connection()
     try:
         now = datetime.now().isoformat()
@@ -83,7 +83,7 @@ def update_conversation_title(conversation_id, title):
 
 
 def save_message(conversation_id, role, content):
-    """Save a message to a conversation."""
+    """Save a message and update the conversation's timestamp."""
     conn = _get_connection()
     try:
         now = datetime.now().isoformat()
@@ -101,7 +101,7 @@ def save_message(conversation_id, role, content):
 
 
 def load_messages(conversation_id):
-    """Load all messages for a conversation, ordered by timestamp."""
+    """Load all messages for a conversation, ordered by time."""
     conn = _get_connection()
     try:
         rows = conn.execute(
@@ -114,7 +114,7 @@ def load_messages(conversation_id):
 
 
 def list_conversations():
-    """List all conversations, most recent first."""
+    """List all conversations, newest first."""
     conn = _get_connection()
     try:
         rows = conn.execute(
@@ -126,7 +126,7 @@ def list_conversations():
 
 
 def delete_conversation(conversation_id):
-    """Delete a conversation and all its messages (cascade)."""
+    """Delete a conversation and its messages."""
     conn = _get_connection()
     try:
         conn.execute("DELETE FROM conversations WHERE id = ?", (conversation_id,))
@@ -137,7 +137,7 @@ def delete_conversation(conversation_id):
 
 
 def link_file_to_conversation(conversation_id, file_name, collection_name):
-    """Associate an uploaded file with a conversation."""
+    """Link an uploaded file to a conversation."""
     conn = _get_connection()
     try:
         conn.execute(
@@ -151,7 +151,7 @@ def link_file_to_conversation(conversation_id, file_name, collection_name):
 
 
 def get_conversation_files(conversation_id):
-    """Get all files associated with a conversation."""
+    """Get all files linked to a conversation."""
     conn = _get_connection()
     try:
         rows = conn.execute(
